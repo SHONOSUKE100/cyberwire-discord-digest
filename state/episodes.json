@@ -1,9 +1,9 @@
 {
   "feeds": {
     "cyberwire_daily": {
-      "last_episode_number": 2687,
-      "last_processed_at": "2026-12-02T02:53:25.096005+00:00",
-      "last_published_date": "2026-12-01",
+      "last_episode_number": 2689,
+      "last_processed_at": "2026-12-04T08:01:53.106968+00:00",
+      "last_published_date": "2026-12-03",
       "seen_ids": [
         "d07558dc-1671-11f1-ad8a-bbd39a687b4d",
         "d09aa196-1671-11f1-ad8a-a3fe80f404ed",
@@ -61,13 +61,15 @@
         "d8fc3854-1671-11f1-ad8a-6f53a3fcee46",
         "d925e596-1671-11f1-ad8a-9761c532121b",
         "d99a31a8-1671-11f1-ad8a-fbf6258c24f0",
-        "d9bfdef8-1671-11f1-ad8a-7b022a4d45d5"
+        "d9bfdef8-1671-11f1-ad8a-7b022a4d45d5",
+        "d9e7b91e-1671-11f1-ad8a-efa26714958c",
+        "da11ec5c-1671-11f1-ad8a-3304b806e5ec"
       ]
     },
     "hacking_humans": {
-      "last_episode_number": 403,
-      "last_processed_at": "2026-11-26T08:33:12.721799+00:00",
-      "last_published_date": "2026-11-26",
+      "last_episode_number": 413,
+      "last_processed_at": "2026-12-04T08:05:26.538896+00:00",
+      "last_published_date": "2026-12-03",
       "seen_ids": [
         "d404b836-496a-11f1-8209-579e7ce7cc6b",
         "d4311868-496a-11f1-8209-bf425e928b67",
@@ -80,7 +82,8 @@
         "d55f21c6-496a-11f1-8209-4b1a9a574a02",
         "d589c868-496a-11f1-8209-67b9c8a0aa1f",
         "d5b11a12-496a-11f1-8209-f3896b238205",
-        "d5d8ed1c-496a-11f1-8209-93a4b2fc5973"
+        "d5d8ed1c-496a-11f1-8209-93a4b2fc5973",
+        "d6036b96-496a-11f1-8209-2368a422cb92"
       ]
     }
   }
