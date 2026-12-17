@@ -1,9 +1,9 @@
 {
   "feeds": {
     "cyberwire_daily": {
-      "last_episode_number": 2698,
-      "last_processed_at": "2026-12-17T06:03:27.266366+00:00",
-      "last_published_date": "2026-12-16",
+      "last_episode_number": 2699,
+      "last_processed_at": "2026-12-17T22:15:02.213906+00:00",
+      "last_published_date": "2026-12-17",
       "seen_ids": [
         "d07558dc-1671-11f1-ad8a-bbd39a687b4d",
         "d09aa196-1671-11f1-ad8a-a3fe80f404ed",
@@ -72,7 +72,8 @@
         "db09ee66-1671-11f1-ad8a-d32adae23fbb",
         "db36a212-1671-11f1-ad8a-8b27be7eaffe",
         "db632d00-1671-11f1-ad8a-17cd6f2525b1",
-        "db8be312-1671-11f1-ad8a-c34e44bcd5d1"
+        "db8be312-1671-11f1-ad8a-c34e44bcd5d1",
+        "dbb1fe44-1671-11f1-ad8a-178481d80aab"
       ]
     },
     "hacking_humans": {
