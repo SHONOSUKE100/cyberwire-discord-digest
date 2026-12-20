@@ -2,7 +2,7 @@ name: Digest CI
 on:
   pull_request:
   push:
-    branches: [main, feat/visual-slides-hydrogen]
+    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -22,11 +22,6 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python -m engineering_digest learning --mode preview --output out/learning
       - run: python -m engineering_digest tech --mode preview --output out/tech
-      - name: Check Hydrogen structured output on this branch without Discord
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/visual-slides-hydrogen'
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python -m engineering_digest learning --mode dry-run --output out/live
       - uses: actions/upload-artifact@v4
         with:
           name: offline-preview
