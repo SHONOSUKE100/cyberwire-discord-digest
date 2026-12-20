@@ -129,15 +129,27 @@ class VisualTests(unittest.TestCase):
 
 
 class EditorTests(unittest.TestCase):
-    def test_defaults_and_failover(self):
+    @patch("engineering_digest.generation.time.sleep")
+    def test_defaults_and_failover(self, sleep):
         for code in (404, 429, 503):
             client = Mock()
             exception = errors.APIError(code, {"error": {"code": code, "message": "offline"}})
-            client.models.generate_content.side_effect = [exception, SimpleNamespace(text="ok")]
+            client.models.generate_content.side_effect = [exception] * (2 if code == 503 else 1) + [SimpleNamespace(text="ok")]
             with patch.dict(os.environ, {"GEMINI_MODELS": "", "GEMINI_MODEL": ""}):
                 self.assertEqual(generation.generate_with_model_fallback(client, "prompt"), ("ok", "gemini-3.8-flash"))
             self.assertEqual([c.kwargs["model"] for c in client.models.generate_content.call_args_list],
-                             ["gemini-4-hydrogen", "gemini-3.8-flash"])
+                             ["gemini-4-hydrogen"] * (2 if code == 503 else 1) + ["gemini-3.8-flash"])
+        sleep.assert_called_once_with(5)
+
+    @patch("engineering_digest.generation.time.sleep")
+    def test_hydrogen_recovers(self, sleep):
+        client = Mock()
+        client.models.generate_content.side_effect = [
+            errors.APIError(503, {"error": {"code": 503}}), SimpleNamespace(text="recovered")
+        ]
+        with patch.dict(os.environ, {"GEMINI_MODELS": "", "GEMINI_MODEL": ""}):
+            self.assertEqual(generation.generate_with_model_fallback(client, "prompt"), ("recovered", generation.HYDROGEN))
+        sleep.assert_called_once_with(5)
 
     def test_credentials_error_stops(self):
         client = Mock()

@@ -1,6 +1,7 @@
 """Shared Gemini order and failover for all channels, including article ranking."""
 import logging
 import os
+import time
 from typing import Any
 
 from google import genai
@@ -43,7 +44,15 @@ def generate_with_model_fallback(client: genai.Client, contents: Any, *, config:
         try:
             logging.info("Generating with Gemini model: %s", model)
             kwargs = {'config': config} if config is not None else {}
-            response = client.models.generate_content(model=model, contents=contents, **kwargs)
+            try:
+                response = client.models.generate_content(model=model, contents=contents, **kwargs)
+            except genai_errors.APIError as busy:
+                if model != HYDROGEN or busy.code != 503:
+                    raise
+                # Brief capacity failures are common on Hydrogen. Do not retry quota errors.
+                logging.warning("Hydrogen returned 503, retrying once after 5 seconds")
+                time.sleep(5)
+                response = client.models.generate_content(model=model, contents=contents, **kwargs)
             if not response.text:
                 raise RuntimeError(f"Gemini returned an empty response: {model}")
             return response.text.strip(), model

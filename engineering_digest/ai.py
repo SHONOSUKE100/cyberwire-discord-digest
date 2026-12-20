@@ -24,6 +24,9 @@ diagram が投稿の主役。資料の根拠があれば必ず次の構成で作
   labels、icons、notes の個数は必ず同じ。1枚目は全体像、その後1項目ずつ光って notes が表示される。
   例「端末」「ルーター」「サーバー」なら laptop, router, server。主語を入れ、前の画面を見なくても分かる文に。
   表紙や他の説明の言い換えで埋めない。専門用語は身近な言葉を先に使って説明する。
+  見出しには主役を明記する。図で初めて知る略語は使わず、専門用語は1枚につき主役だけ。
+  読みやすい位置で句読点を使い、助詞を省かない。長い文は意味の切れ目で改行できる。
+  例「ISP網」「次の網」「共通番号」のような曖昧な略記を避け「通信会社」「次の送り先」「宛先のIPアドレス」と具体的に。
 折りたたみ内は points が2〜3つ（各50字以内）、practical が実務の例1文、detail が背景と限界（200字程度）。
 question は読者が今日の話から答えられる具体的な問いを1つ。出典はシステムが付ける。"""
 
@@ -50,7 +53,7 @@ def structured(client, prompt: str, schema: type[BaseModel], *, audio=None):
 
 
 def learning(client, topic, source):
-    prompt = EDITOR + "\n1日1概念。定義、よくある誤解と具体的な利用場面を示す。\n"
+    prompt = EDITOR + "\n1日1概念。初心者の日常から例を1つ選び、具体物で仕組みを説明する。ネットワークの転送なら「パソコン→ルーター→サーバー」のように最後まで描く。定義とよくある誤解は詳細へ。\n"
     return structured(client, prompt + json.dumps({"topic": topic, "source_text": source}, ensure_ascii=False), Editorial)
 
 
