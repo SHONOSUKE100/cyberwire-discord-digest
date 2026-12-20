@@ -3,26 +3,49 @@ topics:
   week: 1
   theme: Internet
   topic: IPアドレスとルーティング
+  focus: 宛先のIPアドレスを経路表と照らし、次の送り先を決める。個別の端末をすべて覚えずに経路を宛先の範囲ごとにまとめられる。
+  illustration:
+    kind: process
+    title: ルーターは何を見ている？
+    labels: [パソコン, ルーター, サーバー]
+    icons: [laptop, router, server]
+    caption: |-
+      宛先のIPアドレスを見て、
+      次にどこへ渡すかを決める。
+    notes:
+    - |-
+      外のサーバー宛てのデータを、
+      まず家のルーターに渡す。
+    - |-
+      宛先のIPアドレスを経路表と照らし、
+      次の送り先を選ぶ。
+    - |-
+      途中のルーターが順に中継し、
+      宛先のサーバーがデータを受け取る。
   url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/How_does_the_Internet_work
 - id: w01-2
   week: 1
   theme: Internet
   topic: DNS
+  focus: ドメイン名からIPアドレスを調べる例を中心に、結果が一時保存される意味を説明する。
   url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name
 - id: w01-3
   week: 1
   theme: Internet
   topic: TCP
+  focus: データが途中で失われた時の再送を例に、受け手に順序通りのデータを渡す仕組みを扱う。
   url: https://www.rfc-editor.org/rfc/rfc9293.html
 - id: w01-4
   week: 1
   theme: Internet
   topic: HTTP
+  focus: ブラウザからページを開くときの要求と応答。応答コードと通信の失敗を区別する。
   url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview
 - id: w01-5
   week: 1
   theme: Internet
   topic: TLS
+  focus: ブラウザとサーバーが通信を暗号化する意味と、接続先を確かめる役割を説明する。
   url: https://developer.mozilla.org/en-US/docs/Web/Security/Transport_Layer_Security
 - id: w02-1
   week: 2

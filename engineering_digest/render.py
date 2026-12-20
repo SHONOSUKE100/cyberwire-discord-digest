@@ -76,11 +76,13 @@ def wrap(draw, text, f, width):
     return lines
 
 
-def block(draw, text, box, size, minimum, fill=INK, *, center=False, limit=2):
+def block(draw, text, box, size, minimum, fill=INK, *, center=False, limit=2, prefer_single=False):
     x, y, w, h = box
     for s in range(size, minimum-1, -2):
         f = font(s)
         lines = wrap(draw, text, f, w)
+        if prefer_single and len(lines) > 1 and s > 42:
+            continue
         leading = int(s * 1.30)
         if len(lines) <= limit and (len(lines)-1)*leading+s <= h:
             break
@@ -126,7 +128,7 @@ def scene(diagram, series, page=0):
     draw.line((48, 84, 912, 84), fill=RULE, width=2)
     grid, size, width = nodes(diagram.kind, len(diagram.labels))
     hub = diagram.kind == "architecture"
-    block(draw, diagram.title, (45, 95, 870, 94 if hub else 122), 60, 32)
+    block(draw, diagram.title, (45, 90, 870, 94 if hub else 118), 60, 32, prefer_single=True)
     if diagram.kind == "process":
         for i, (a, b) in enumerate(zip(grid, grid[1:])):
             connector(draw, a, b, size, accent if not page or page == i+1 else "#9eafc6")

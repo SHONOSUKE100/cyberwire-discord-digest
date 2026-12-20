@@ -1,4 +1,8 @@
 """Fixed stories for CI, local preview and comparing Discord layouts, without network calls."""
+from pathlib import Path
+
+import yaml
+
 from .models import Diagram, Editorial
 
 
@@ -23,6 +27,7 @@ def example(kind="learning"):
                        "担当者が変更をレビューする。本番環境への反映は自動化しない。"],
             ),
         )
+    lesson = yaml.safe_load((Path(__file__).resolve().parents[1] / "configs/curriculum.yaml").read_text(encoding="utf-8"))["topics"][0]
     return Editorial(
         title="IPアドレスとルーティング",
         overview="ルーターはデータの宛先を見て、次に渡す相手を決めます。",
@@ -31,15 +36,7 @@ def example(kind="learning"):
         practical="Wi-Fiにつながっても外のサイトが開けないときは、まずルーターまで通信できるか確認します。",
         detail="別のネットワークに送るとき、端末はまずルーターに渡します。途中にルーターが何台もある場合、それぞれが自分の経路表を見て次の行き先を選びます。図は途中の機器を省略しています。",
         question="家のWi-Fiにつながっても、外のサイトが開けないのはなぜ？",
-        diagram=Diagram(
-            kind="process", title="ルーターは何を見ている？",
-            labels=["パソコン", "ルーター", "サーバー"],
-            icons=["laptop", "router", "server"],
-            caption="宛先のIPアドレスを見て、\n次にどこへ渡すかを決める。",
-            notes=["外のサーバー宛てのデータを、\nまず家のルーターに渡す。",
-                   "宛先のIPアドレスを経路表と照らし、\n次の送り先を選ぶ。",
-                   "途中のルーターが順に中継し、\n宛先のサーバーがデータを受け取る。"],
-        ),
+        diagram=Diagram.model_validate(lesson["illustration"]),
     )
 
 

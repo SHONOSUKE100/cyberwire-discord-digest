@@ -36,7 +36,8 @@ def prepare(kind, client, data, now):
         # Configured curriculum links are trusted; redirects remain on explicit hosts.
         hosts=tuple(dict.fromkeys([host, host.removeprefix("www."), "www."+host.removeprefix("www."), *topic.get("hosts",[])]))
         text=sources.read_source(url,hosts)
-        post,model=ai.learning(client,topic["topic"],text)
+        post, model = ai.learning(client, topic["topic"], text, focus=topic.get("focus", ""),
+                                  illustration=topic.get("illustration"))
         return topic["id"],post,"One Concept a Day",f"Week {topic['week']} · {host}",url,model
     seen={a["id"] for a in data["deliveries"]}
     articles=sources.get_articles(config("sources.yaml")["sources"],now,seen)

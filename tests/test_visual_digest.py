@@ -192,6 +192,16 @@ class EditorTests(unittest.TestCase):
                 self.assertFalse(Path(kwargs["cwd"]).exists())
                 self.assertIn("--tools" if provider == "claude" else "read-only", argv)
 
+    def test_reviewed_diagram_does_not_replace_the_generated_text(self):
+        reviewed = example().diagram
+        generated = example("tech")
+        with patch("engineering_digest.ai.structured", return_value=(generated, "model")) as llm:
+            post, model = ai.learning(None, "IP", "body", focus="宛先", illustration=reviewed.model_dump())
+        self.assertIn("宛先", llm.call_args.args[1])
+        self.assertEqual(post.diagram, reviewed)
+        self.assertEqual(post.overview, example("tech").overview)
+        self.assertEqual(model, "model")
+
     def test_schema_for_local_editor(self):
         schema = strict_schema(Editorial)
         self.assertEqual(set(schema["required"]), set(schema["properties"]))
