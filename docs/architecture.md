@@ -10,8 +10,8 @@ Discordや資料への貼り付けには、[PNG版](./architecture.png)を利用
 2. CyberWire DailyとHacking Humansの公式RSSを取得します。
 3. `episodes.json` の最終公開日、エピソード番号、`seen_ids` と比較して新着だけを選びます。
 4. 公式Transcriptを優先し、なければRSSの公式音声、音声処理ができなければ公式Show Notesを使います。
-5. Gemini APIで初学者向けの日本語解説を生成します。高需要や一時障害の場合は、3.8、3.7、3.6、3.5 Flashの順に切り替えます。
-6. Discord Incoming Webhookへ投稿します。Embed投稿が失敗した場合は、1,800文字以下の通常メッセージへ自動的に切り替えます。
+5. Gemini APIで初学者向けの日本語解説を生成します。高需要や一時障害の場合は、Hydrogen、3.8 Flash、3.6 Flashの順に切り替えます。
+6. Discord Incoming Webhookへ投稿します。図解を先頭にした短い投稿を作り、同じメッセージに開閉できる解説を追加します。画像を送れないときは短いテキストに切り替えます。
 7. Discord投稿が成功した場合だけ `episodes.json` を更新し、GitHubへコミットします。
 
 ## 外部サービスとAPI

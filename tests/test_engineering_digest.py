@@ -39,7 +39,7 @@ class EngineeringTests(unittest.TestCase):
             img=render(Diagram(kind=kind,title="日本語の構成図",labels=labels,caption="仕組みを簡略化した図です。"))
             with Image.open(io.BytesIO(img)) as im:
                 self.assertEqual(im.format,"PNG")
-                self.assertEqual(im.width,900)
+                self.assertEqual(im.width,960)
                 im.verify()
 
     def test_webhook_payload_legacy_image_and_v2_without_image(self):

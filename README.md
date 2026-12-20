@@ -1,6 +1,10 @@
 # CyberWire Discord Digest
 
-CyberWire Daily と Hacking Humans の公式RSSを定期確認し、新しいエピソードだけをGeminiで日本語解説にしてDiscordへ投稿します。
+学習テーマ、公式技術ブログ、CyberWire の新着を短い日本語の図解にして Discord に届けます。最初の画面で問いと答えが分かり、GIF では図の各部分が順に強調されます。
+
+<img src="docs/digest-preview.png" width="420" alt="ルーターが宛先のIPアドレスから次の送り先を決める図解">
+
+Mac mini で手元の Claude Code や Codex を使う場合は [投稿せずに比較する手順と配信の切り替え](docs/mac-mini.md) を参照してください。
 
 ## システム構成
 
@@ -62,8 +66,8 @@ python podcast_digest.py
 
 ## 補足
 
-- Geminiは `3.8 Flash` → `3.7 Flash` → `3.6 Flash` → `3.5 Flash` の順で利用します。高需要や一時的なAPI障害が起きた場合だけ次のモデルへ自動的に切り替わります。Liteモデルは使用しません。
-- モデル順を変更する場合は `GEMINI_MODELS` 環境変数へカンマ区切りで指定します。安全のため、Flash以外またはLiteを含む指定はエラーになります。
+- Geminiは `gemini-4-hydrogen` → `gemini-3.8-flash` → `gemini-3.6-flash` の順で利用します。Hydrogenが503を返した場合に限り、5秒後に1度だけ同じモデルを再試行します。混雑・一時的な障害時やHydrogenが利用できない場合（404）は次のモデルに切り替えます。Liteモデルは使用しません。
+- モデル順を変更する場合は `GEMINI_MODELS` 環境変数へカンマ区切りで指定します。Hydrogenと、FlashシリーズのうちLiteを除いたモデルに対応します。
 - GitHub Actionsの定期実行は混雑時に遅れることがあります。
 - 公開リポジトリでもGitHub Secretsの値はソースコードには保存されません。ただし、ログへキーを出力する変更は加えないでください。
 - 無料枠やモデル提供条件は変更される可能性があるため、Google AI Studio側の利用状況も確認してください。
@@ -95,7 +99,7 @@ Webhook URLは認証情報です。チャット・ソース・Issueに貼らな�
 ## 安全なテスト順
 
 1. PRの **Digest CI** が成功することを確認（ネットワークや秘密情報なしで動作）。
-2. マージ後、Actions → **Engineering Digest** → Run workflow で kind=`learning`, mode=`dry-run`。記事・PNG・Discord payloadをartifactから確認。Discordには投稿されません。
+2. マージ後、Actions → **Engineering Digest** → Run workflow で kind=`learning`, mode=`dry-run`。記事・GIFまたはPNG・Discord payloadをartifactから確認。Discordには投稿されません。
 3. 同様に kind=`tech`, mode=`dry-run`。記事の候補がなければ配信なしが正常です。
 4. mode=`test` にするとTEST表記付きの実投稿を1件行い、既読状態は更新しません。
 5. 既存の **Podcast Digest** のtest_modeを使ってSecurityのV2表示を確認。
@@ -106,23 +110,26 @@ Webhook URLは認証情報です。チャット・ソース・Issueに貼らな�
 ```bash
 pip install -r requirements.txt
 python -m unittest discover -s tests -v
-python -m engineering_digest learning --mode preview
+python -m engineering_digest learning --mode preview --output out/learning
+python -m engineering_digest tech --mode preview --output out/tech
 python -m engineering_digest learning --mode dry-run
 python -m engineering_digest tech --mode dry-run
 ```
 
-previewは固定されたDNSの見本をネットワーク・APIキーを使わず生成します。dry-runは実際のAI・情報源を使いますが、投稿せず `out/` に出力します。testは明示的なWebhook送信、sendは本番です。
+previewは固定のIPルーティングまたはDatabricksの障害調査の見本をネットワーク・APIキーを使わず生成します。dry-runは実際のAI・情報源を使いますが、投稿せず `out/` に出力します。testは明示的なWebhook送信、sendは本番です。
 
 ## 設計と運用
 
-- `configs/curriculum.yaml`: 12週・60テーマ。平日、未投稿の先頭テーマを順番に選択。情報源が取得できない日は状態を更新せず翌日に再試行。カリキュラムは自動ループしません。
+- `configs/curriculum.yaml`: 12週・60テーマ。平日、未投稿の先頭テーマを順番に選択。情報源が取得できない日は状態を更新せず翌日に再試行。カリキュラムは自動ループしません。各回の `focus` で解説の焦点を指定できます。初回のIPルーティングは `illustration` で表紙と各場面を固定し、解説と問いは資料に基づいて生成します。ほかの回の図解はAIが構成します。
 - `configs/sources.yaml`: 10の公式ブログ。RSSから7日以内の記事を候補化し、許可された公式ホストの本文を取得。Anthropicは非公式の発見フィードを使うが記事本文は公式ページを参照。
 - 最大8件の本文を比較し、AIによる5軸評価で70点以上の最高点1記事だけ配信。宣伝記事・根拠不足は除外。URLの正規化と既存の配信状態で重複を防止。
-- 構造化JSONとPydanticによる文字数・レイアウト検証。図解は3種類（process/comparison/architecture）から選び、Pillow + Noto Sans CJKで描画。図の制約違反などがある場合はテキストで配信。
-- 画像つきカードは安定性を優先し、従来のEmbed＋PNG添付。画像なしの投稿（Securityを含む）ではComponents V2の折りたたみを試み、HTTP 400なら旧形式へ切り替え。
+- 3配信で同じJSON形式を使います。AIが図の見出し・ラベル・各場面の説明を作り、Pillowと日本語フォントで描画します。全体像を最初に示し、続く2〜4場面では1つずつ強調します。データが動く表現は順序がある処理だけに使います。
+- GIFを自動再生しなくても、最初のフレームで結論が分かります。場面の説明は代替テキストにも入ります。関係図が適切でない場合は要点の静止画へ、描画できない場合は短いテキストへ切り替えます。
+- Discordへは、先に出典リンク付きの短い画像Embedを送信します。添付IDを取得できたら同じ投稿を更新し、Media Galleryの下に開閉できる解説を追加します。更新できない場合、最初のEmbedを保持し重複投稿しません。仕様は [Webhook](https://docs.discord.com/developers/resources/webhook) と [Components](https://docs.discord.com/developers/components/reference) を参照してください。
+- preview と dry-run の出力は `slides.gif`（動きがあるとき）、`diagram.png`（静止画）、`post.json`（全文）、`discord-payload.json`（初回の送信内容）、`discord-components.json`（画像付きの更新候補）です。Podcast は `python podcast_digest.py --dry-run` で確認できます。
 - 投稿確認（wait=true + message ID）後のみstateへ保存。新しい送信処理は曖昧なネットワークエラーや5xx時に自動再試行しない。Discord送信とGit保存は原子的ではないので、push失敗・タイムアウト時は実際のチャンネルを確認し、同一日/記事を再送しないよう状態を調整してください。
 - 定期実行はGitHub Actionsの混雑で遅延する可能性があります。2つの配信workflowは共通concurrency groupを使用。
 - 現在の実装ではURLの一致で重複を防止するが、別URLで同一話題の記事の厳密な統合は今後の改善。ユーザーごとの追跡はしない。
-- 学習記事の図がない場合はテキストで配信し、ログで確認できます。生成内容の事実性は自動検証だけで完全には保証されません。初期運用で人間のレビューを推奨します。
+- 生成内容の事実性は自動検証だけで完全には保証されません。初期運用で人間のレビューを推奨します。
 
 詳細は [MVP実装計画と運用](docs/engineering-mvp.md) を参照してください。

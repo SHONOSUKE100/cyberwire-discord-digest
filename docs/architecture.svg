@@ -12,7 +12,7 @@
       <path d="M0,0 L12,6 L0,12 Z" fill="#2563eb"/>
     </marker>
     <style>
-      .label { font-family: "IPAexGothic", -apple-system, BlinkMacSystemFont, "Noto Sans JP", "Yu Gothic", sans-serif; fill: #182033; }
+      .label { font-family: "IPAexGothic", -apple-system, BlinkMacSystemFont, "Noto Sans CJK JP", "Noto Sans JP", "Yu Gothic", sans-serif; fill: #182033; }
       .title { font-size: 38px; font-weight: 760; }
       .subtitle { font-size: 19px; fill: #647089; }
       .group-title { font-size: 23px; font-weight: 700; }
@@ -107,16 +107,17 @@
     <text x="1144" y="217" class="label body">503・429・一時障害時に自動切替</text>
 
     <rect x="1144" y="247" width="162" height="62" rx="14" fill="#7c3aed"/>
-    <text x="1225" y="285" text-anchor="middle" class="label node-title" style="fill:white">3.8 Flash</text>
+    <text x="1225" y="285" text-anchor="middle" class="label node-title" style="fill:white">Hydrogen</text>
     <path d="M1315 278h40" class="arrow"/>
     <rect x="1364" y="247" width="142" height="62" rx="14" fill="#8b5cf6"/>
-    <text x="1435" y="285" text-anchor="middle" class="label node-title" style="fill:white">3.7 Flash</text>
+    <text x="1435" y="285" text-anchor="middle" class="label node-title" style="fill:white">3.8 Flash</text>
 
+    <path d="M1435 309v23" class="arrow" style="stroke-width:1.75"/>
     <rect x="1144" y="333" width="162" height="62" rx="14" fill="#a78bfa"/>
-    <text x="1225" y="371" text-anchor="middle" class="label node-title">3.6 Flash</text>
-    <path d="M1315 364h40" class="arrow"/>
+    <text x="1225" y="371" text-anchor="middle" class="label node-title">次回に再試行</text>
+    <path d="M1355 364h-40" class="arrow"/>
     <rect x="1364" y="333" width="142" height="62" rx="14" fill="#c4b5fd"/>
-    <text x="1435" y="371" text-anchor="middle" class="label node-title">3.5 Flash</text>
+    <text x="1435" y="371" text-anchor="middle" class="label node-title">3.6 Flash</text>
 
     <text x="1325" y="430" text-anchor="middle" class="label small">Liteモデルは使用しない</text>
   </g>
@@ -128,8 +129,8 @@
     <text x="1204" y="584" class="label group-title">Discord</text>
     <text x="1204" y="614" class="label body">Incoming Webhook</text>
     <rect x="1144" y="649" width="362" height="62" rx="13" fill="white"/>
-    <text x="1325" y="674" text-anchor="middle" class="label body">Embed投稿 → 失敗時は</text>
-    <text x="1325" y="698" text-anchor="middle" class="label body">1,800文字の通常メッセージへ切替</text>
+    <text x="1325" y="674" text-anchor="middle" class="label body">図解スライド ＋ 折りたたみ解説</text>
+    <text x="1325" y="698" text-anchor="middle" class="label body">添付できない場合は短いテキスト</text>
   </g>
 
   <g filter="url(#shadow)">

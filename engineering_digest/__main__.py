@@ -2,7 +2,6 @@
 from argparse import ArgumentParser
 from datetime import datetime
 from pathlib import Path
-import json
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 import logging
@@ -12,8 +11,9 @@ import yaml
 from google import genai
 
 from . import ai, sources, state, discord
-from .models import Editorial, Diagram
-from .render import render
+from .examples import example, TECH_URL
+from .local import LocalEditor
+from .preview import build_preview
 
 ROOT=Path(__file__).resolve().parents[1]
 JST=ZoneInfo("Asia/Tokyo")
@@ -24,14 +24,6 @@ def config(name):
 def next_topic(topics, data):
     seen={a["id"] for a in data["deliveries"]}
     return next((t for t in topics if t["id"] not in seen),None)
-
-def example():
-    return Editorial(title="DNS：なぜ名前でサーバーにアクセスできる？",overview="DNSはドメイン名などの情報を問い合わせる仕組み。Webアクセスでは、名前からIPアドレスを解決するために使われる。",
-         points=["クライアントは通常、再帰リゾルバーに問い合わせる。","キャッシュがなければリゾルバーが権威DNSなどへ照会する。","結果をキャッシュすることで、繰り返しの問い合わせを減らせる。"],
-         practical="Webサービスの接続障害を調べるとき、DNS解決の問題かサーバー側の問題かを切り分けよう。",
-         detail="DNSにはA・AAAA・CNAMEなどのレコードがあり、IPアドレスだけでなくさまざまな情報を管理できる。キャッシュの有効期間はTTLで制御される。",
-         question="DNSレコードを変更しても、すぐに反映されない場合があるのはなぜ？",
-         diagram=Diagram(kind="process",title="DNSの名前解決（キャッシュなし）",labels=["クライアント","再帰リゾルバー","権威DNSなどに照会","結果を返す"],caption="リゾルバーが問い合わせを代行する。キャッシュに有効な結果がある場合、外部照会は省略できる。"))
 
 def prepare(kind, client, data, now):
     if kind=="learning":
@@ -44,8 +36,9 @@ def prepare(kind, client, data, now):
         # Configured curriculum links are trusted; redirects remain on explicit hosts.
         hosts=tuple(dict.fromkeys([host, host.removeprefix("www."), "www."+host.removeprefix("www."), *topic.get("hosts",[])]))
         text=sources.read_source(url,hosts)
-        post,model=ai.learning(client,topic["topic"],text)
-        return topic["id"],post,"One Concept a Day",f"Week {topic['week']} · {topic['theme']} | 参照資料: {host}",url,model
+        post, model = ai.learning(client, topic["topic"], text, focus=topic.get("focus", ""),
+                                  illustration=topic.get("illustration"))
+        return topic["id"],post,"One Concept a Day",f"Week {topic['week']} · {host}",url,model
     seen={a["id"] for a in data["deliveries"]}
     articles=sources.get_articles(config("sources.yaml")["sources"],now,seen)
     if not articles:
@@ -57,14 +50,17 @@ def prepare(kind, client, data, now):
         return None
     a=articles[ranks[0].article_id]
     post,model=ai.article(client,a.title,a.text)
-    return a.url,post,"Engineering Digest",f"{a.source} · {a.published.date().isoformat()} | 原文: {a.title[:90]}",a.url,model
+    return a.url,post,"Engineering Digest",f"{a.source} · {a.published.date().isoformat()}",a.url,model
 
-def run(kind, mode, out):
-    out.mkdir(parents=True,exist_ok=True)
-    if mode=="preview":
-        post=example()
-        (out/"preview.json").write_text(post.model_dump_json(indent=2),encoding="utf-8")
-        (out/"diagram.png").write_bytes(render(post.diagram))
+def run(kind, mode, out, provider="gemini"):
+    out.mkdir(parents=True, exist_ok=True)
+    if mode == "preview":
+        post = example(kind)
+        (out / "preview.json").write_text(post.model_dump_json(indent=2), encoding="utf-8")
+        if kind == "tech":
+            build_preview(out, post, "Engineering Digest", "Databricks · 2026-12-18", TECH_URL)
+        else:
+            build_preview(out, post, "One Concept a Day", "Week 1 · MDN", config("curriculum.yaml")["topics"][0]["url"])
         return 0
     now=datetime.now(JST)
     today=now.date().isoformat()
@@ -82,27 +78,19 @@ def run(kind, mode, out):
         raise RuntimeError(f"Configure {env_key} first")
     if webhook and not discord.valid_webhook(webhook):
         raise RuntimeError(f"Configure a valid Discord webhook in {env_key}")
-    key=os.getenv("GEMINI_API_KEY","")
-    if not key:
-        raise RuntimeError("GEMINI_API_KEY not configured")
-    client=genai.Client(api_key=key)
+    if provider == "gemini":
+        key = os.getenv("GEMINI_API_KEY", "")
+        if not key:
+            raise RuntimeError("GEMINI_API_KEY not configured")
+        client = genai.Client(api_key=key)
+    else:
+        client = LocalEditor(provider)
     result=prepare(kind,client,data,now)
     if result is None:
         return 0
     item_id,post,category,label,url,model=result
     label+=f" | {model}"
-    if kind=="learning" and post.diagram is None:
-        logging.warning("A learning diagram was not generated; delivering text instead")
-    image=None
-    if post.diagram:
-        try:
-            image=render(post.diagram)
-            (out/"diagram.png").write_bytes(image)
-        except (ValueError,OSError) as exc:
-            logging.warning("Diagram could not be rendered (%s); delivering text",type(exc).__name__)
-    (out/"post.json").write_text(post.model_dump_json(indent=2),encoding="utf-8")
-    payload=discord.payload_for(post,category,label,url,test=mode=="test",image=image)
-    (out/"discord-payload.json").write_text(json.dumps(payload,ensure_ascii=False,indent=2),encoding="utf-8")
+    image = build_preview(out, post, category, label, url, test=mode=="test")
     if mode=="dry-run":
         logging.info("Generated preview without sending or updating state")
         return 0
@@ -118,10 +106,11 @@ def main():
     parser.add_argument("kind",choices=["learning","tech"])
     parser.add_argument("--mode",choices=["send","test","dry-run","preview"],default="dry-run")
     parser.add_argument("--output",type=Path,default=ROOT/"out")
+    parser.add_argument("--provider", choices=["gemini", "claude", "codex"], default="gemini")
     args=parser.parse_args()
     logging.basicConfig(level=logging.INFO,format="%(levelname)s %(message)s")
     try:
-        return run(args.kind,args.mode,args.output)
+        return run(args.kind,args.mode,args.output,args.provider)
     except Exception as exc:
         # Do not log exception text from third-party HTTP clients; may include secret URLs.
         logging.error("Digest failed (%s): check configuration, source availability and delivery status",type(exc).__name__)
