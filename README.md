@@ -67,3 +67,62 @@ python podcast_digest.py
 - GitHub Actionsの定期実行は混雑時に遅れることがあります。
 - 公開リポジトリでもGitHub Secretsの値はソースコードには保存されません。ただし、ログへキーを出力する変更は加えないでください。
 - 無料枠やモデル提供条件は変更される可能性があるため、Google AI Studio側の利用状況も確認してください。
+
+---
+
+# Engineering Digest（MVP）
+
+既存の Security Digest を維持しながら、駆け出しエンジニア向けの学習と実践的な公式技術ブログ解説を追加します。サーバー常駐、Bot token、DB、コマンドは不要です。
+
+| 配信 | チャンネル例 | スケジュール（JST、遅延あり） |
+|---|---|---|
+| One Concept a Day | daily-learning | 平日 08:07 |
+| Engineering Digest | tech-digest | 毎日 19:37、良質な記事がある場合のみ最大1件 |
+| Security Digest | 既存のチャンネル | 既存設定どおり6時間ごとに新着確認 |
+
+## 設定
+
+既存の `GEMINI_API_KEY` と `DISCORD_WEBHOOK_URL` は変更不要です。
+Discordに新規チャンネルを2つ作り、各Webhook URLをGitHub Actions Secretsに登録します。
+
+| Secret | 役割 |
+|---|---|
+| `DISCORD_LEARNING_WEBHOOK_URL` | 学習コンテンツ配信 |
+| `DISCORD_TECH_WEBHOOK_URL` | テックブログ配信 |
+
+Webhook URLは認証情報です。チャット・ソース・Issueに貼らないでください。Secret未設定の新規定期配信はスキップし、既読状態を変えません。
+
+## 安全なテスト順
+
+1. PRの **Digest CI** が成功することを確認（ネットワークや秘密情報なしで動作）。
+2. マージ後、Actions → **Engineering Digest** → Run workflow で kind=`learning`, mode=`dry-run`。記事・PNG・Discord payloadをartifactから確認。Discordには投稿されません。
+3. 同様に kind=`tech`, mode=`dry-run`。記事の候補がなければ配信なしが正常です。
+4. mode=`test` にするとTEST表記付きの実投稿を1件行い、既読状態は更新しません。
+5. 既存の **Podcast Digest** のtest_modeを使ってSecurityのV2表示を確認。
+6. 通常の定期配信はmainブランチで有効になります。最初のテスト投稿と通常投稿は同じ内容になり得ます。手動のsendは当日未投稿の場合のみ状態を更新します。
+
+ローカル（Ubuntu: `sudo apt-get install fonts-noto-cjk`、その他OSはNoto Sans CJKのフォントパスを `DIGEST_FONT_PATH` で指定）:
+
+```bash
+pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python -m engineering_digest learning --mode preview
+python -m engineering_digest learning --mode dry-run
+python -m engineering_digest tech --mode dry-run
+```
+
+previewは固定されたDNSの見本をネットワーク・APIキーを使わず生成します。dry-runは実際のAI・情報源を使いますが、投稿せず `out/` に出力します。testは明示的なWebhook送信、sendは本番です。
+
+## 設計と運用
+
+- `configs/curriculum.yaml`: 12週・60テーマ。平日、未投稿の先頭テーマを順番に選択。情報源が取得できない日は状態を更新せず翌日に再試行。カリキュラムは自動ループしません。
+- `configs/sources.yaml`: 10の公式ブログ。RSSから7日以内の記事を候補化し、許可された公式ホストの本文を取得。Anthropicは非公式の発見フィードを使うが記事本文は公式ページを参照。
+- 最大8件の本文を比較し、AIによる5軸評価で70点以上の最高点1記事だけ配信。宣伝記事・根拠不足は除外。URLの正規化と既存の配信状態で重複を防止。
+- 構造化JSONとPydanticによる文字数・レイアウト検証。図解は3種類（process/comparison/architecture）から選び、Pillow + Noto Sans CJKで描画。図の制約違反などがある場合はテキストで配信。
+- 画像つきカードは安定性を優先し、従来のEmbed＋PNG添付。画像なしの投稿（Securityを含む）ではComponents V2の折りたたみを試み、HTTP 400なら旧形式へ切り替え。
+- 投稿確認（wait=true + message ID）後のみstateへ保存。新しい送信処理は曖昧なネットワークエラーや5xx時に自動再試行しない。Discord送信とGit保存は原子的ではないので、push失敗・タイムアウト時は実際のチャンネルを確認し、同一日/記事を再送しないよう状態を調整してください。
+- 定期実行はGitHub Actionsの混雑で遅延する可能性があります。2つの配信workflowは共通concurrency groupを使用。
+- 現在の実装ではURLの一致で重複を防止するが、別URLで同一話題の記事の厳密な統合は今後の改善。ユーザーごとの追跡はしない。
+- 学習記事の図がない場合はテキストで配信し、ログで確認できます。生成内容の事実性は自動検証だけで完全には保証されません。初期運用で人間のレビューを推奨します。
+
+詳細は [MVP実装計画と運用](docs/engineering-mvp.md) を参照してください。

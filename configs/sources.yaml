@@ -1,0 +1,34 @@
+# Only article bodies on the allowed official hosts are passed to the model.
+# Anthropic's community feed is discovery only; the official article is required.
+sources:
+  - name: OpenAI Engineering
+    feed: https://openai.com/news/engineering/rss.xml
+    article_hosts: [openai.com, www.openai.com]
+  - name: Anthropic Engineering
+    feed: https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_engineering.xml
+    article_hosts: [anthropic.com, www.anthropic.com]
+  - name: Google Research
+    feed: https://research.google/blog/rss/
+    article_hosts: [research.google, blog.research.google]
+  - name: Google DeepMind
+    feed: https://deepmind.google/blog/rss.xml
+    article_hosts: [deepmind.google, deepmind.com, www.deepmind.com]
+  - name: AWS Architecture
+    feed: https://aws.amazon.com/blogs/architecture/feed/
+    article_hosts: [aws.amazon.com]
+  - name: Cloudflare
+    feed: https://blog.cloudflare.com/rss/
+    article_hosts: [blog.cloudflare.com]
+  - name: Netflix TechBlog
+    feed: https://netflixtechblog.com/feed
+    article_hosts: [netflixtechblog.com, www.netflixtechblog.com]
+  - name: Spotify Engineering
+    feed: https://engineering.atspotify.com/feed
+    article_hosts: [engineering.atspotify.com]
+  - name: Databricks
+    feed: https://www.databricks.com/blog/category/engineering/feed.xml
+    article_hosts: [www.databricks.com, databricks.com]
+  - name: GitHub Engineering
+    feed: https://github.blog/category/engineering/feed/
+    article_hosts: [github.blog, blog.github.com]
+    feed_hosts: [github.blog, blog.github.com]
