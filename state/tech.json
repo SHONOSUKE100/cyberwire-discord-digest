@@ -4,6 +4,11 @@
       "id": "https://aws.amazon.com/blogs/architecture/how-we-built-a-composable-clinical-data-layer-at-merck-co-inc",
       "day": "2026-12-21",
       "message_id": "1584236852750197032"
+    },
+    {
+      "id": "https://blog.cloudflare.com/bgp-during-rpki-outage",
+      "day": "2026-12-22",
+      "message_id": "1584661844520476764"
     }
   ]
 }
