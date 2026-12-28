@@ -29,6 +29,11 @@
       "id": "https://aws.amazon.com/blogs/architecture/building-partition-aware-infrastructure-as-code-for-the-aws-european-sovereign-cloud",
       "day": "2026-12-27",
       "message_id": "1586427127769600125"
+    },
+    {
+      "id": "https://blog.github.com/engineering/architecture-optimization/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack",
+      "day": "2026-12-29",
+      "message_id": "1587217095660142885"
     }
   ]
 }
