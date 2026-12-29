@@ -34,6 +34,11 @@
       "id": "https://blog.github.com/engineering/architecture-optimization/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack",
       "day": "2026-12-29",
       "message_id": "1587217095660142885"
+    },
+    {
+      "id": "https://www.databricks.com/blog/deconstructing-lakebase",
+      "day": "2026-12-30",
+      "message_id": "1587535518005067800"
     }
   ]
 }
